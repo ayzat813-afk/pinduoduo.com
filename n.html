@@ -1,0 +1,352 @@
+﻿<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生日快乐 · 16</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #121212;          /* 纯净、深邃的深夜黑 */
+    --paper-white: #fbfbfa;     /* 高级春白、棉麻纸张色 */
+    --ink-black: #222222;       /* 浓郁的传统墨色 */
+    --ink-gray: #666666;        /* 隽永的字迹过渡色 */
+    --line-faint: #e5e5e0;      /* 极淡的信笺信线 */
+    --border-silver: #d1d1d1;   /* 极细边框色 */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow-x: hidden; background-color: var(--bg-dark); }
+
+  body {
+    font-family: 'Noto Serif SC', serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ==========================================
+     第一幕：极简信封 (Screen 1)
+     ========================================== */
+  #screen-envelope {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    transition: opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1), visibility 1.2s;
+    padding: 20px;
+  }
+
+  .envelope-clicker {
+    cursor: pointer;
+    background: transparent;
+    padding: 40px;
+    transition: transform 0.4s ease;
+  }
+  .envelope-clicker:hover {
+    transform: translateY(-2px);
+  }
+
+  .minimal-envelope {
+    width: 280px;
+    height: 180px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+  .minimal-envelope::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px dashed rgba(255, 255, 255, 0.05);
+  }
+  .envelope-title {
+    color: #e0e0e0;
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    opacity: 0.85;
+  }
+  .hint-text {
+    margin-top: 24px;
+    font-size: 11px;
+    color: #555555;
+    letter-spacing: 0.15em;
+    font-weight: 300;
+  }
+
+  /* ==========================================
+     第二幕：高级信笺 (Screen 2)
+     ========================================== */
+  #screen-letter {
+    position: relative;
+    z-index: 5;
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 100px 20px 140px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.8s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  /* 状态控制 */
+  body.letter-open #screen-envelope {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  body.letter-open #screen-letter {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* 信笺卡片 */
+  .letter-paper {
+    background-color: var(--paper-white);
+    border: 1px solid var(--border-silver);
+    padding: 80px 64px 90px;
+    position: relative;
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7);
+  }
+
+  /* 信笺横线：内敛、不突兀 */
+  .letter-paper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 35px,
+      var(--line-faint) 35px,
+      var(--line-faint) 36px
+    );
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  /* 信笺标题 */
+  .letter-header {
+    margin-bottom: 56px;
+    position: relative;
+    z-index: 2;
+  }
+  .letter-header h1 {
+    font-size: 26px;
+    font-weight: 300;
+    color: var(--ink-black);
+    letter-spacing: 0.15em;
+    line-height: 1.5;
+  }
+
+  /* 文章小节与正文排版（彻底解决最后一行问题，绝无任何加粗放大） */
+  .content-section {
+    margin-bottom: 48px;
+    position: relative;
+    z-index: 2;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .content-section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  p {
+    font-size: 14.5px;
+    font-weight: 300;          /* 极细、文艺的字重 */
+    line-height: 2.4;          /* 极度舒适的高级留白行高 */
+    color: var(--ink-gray);
+    margin-bottom: 1.5em;
+    text-align: justify;       /* 两端对齐，边缘干净 */
+  }
+  p:last-child { margin-bottom: 0; }
+
+  /* 特殊名词的温和下划线，代替突兀的高亮 */
+  .highlight-name {
+    color: var(--ink-black);
+    font-weight: 300;
+    border-bottom: 1px dotted var(--ink-gray);
+    padding-bottom: 1px;
+  }
+
+  /* 极细淡雅的分隔线 */
+  .paper-divider {
+    height: 1px;
+    background: var(--line-faint);
+    margin: 40px 0;
+    position: relative;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .paper-divider.visible { opacity: 1; }
+
+  /* 结语签名 */
+  .letter-closing {
+    margin-top: 64px;
+    border-top: 1px dashed var(--line-faint);
+    padding-top: 48px;
+    position: relative;
+    z-index: 2;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .letter-closing.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .wish-group {
+    margin-bottom: 48px;
+  }
+  .wish-item {
+    font-size: 14px;
+    color: var(--ink-gray);
+    line-height: 2.2;
+  }
+  .sign-text {
+    font-size: 13px;
+    color: #999999;
+    letter-spacing: 0.05em;
+  }
+
+  /* 浅灰色浅景深钢印，绝不喧宾夺主 */
+  .dry-stamp {
+    position: absolute;
+    bottom: 50px;
+    right: 64px;
+    width: 64px;
+    height: 64px;
+    border: 1px solid #e0e0e0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 200;
+    color: #d8d8d8;
+    transform: rotate(-15deg);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* 移动端精致适配 */
+  @media (max-width: 600px) {
+    .letter-paper { padding: 56px 32px 70px; }
+    #screen-letter { padding-top: 50px; }
+    .dry-stamp { right: 32px; bottom: 32px; transform: scale(0.8) rotate(-15deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==========================================
+   第一幕：极简信封
+   ========================================== -->
+<section id="screen-envelope">
+  <div class="envelope-clicker" onclick="revealLetter()">
+    <div class="minimal-envelope">
+      <div class="envelope-title">To my dearest · 16</div>
+    </div>
+  </div>
+  <div class="hint-text">点击展信</div>
+</section>
+
+<!-- ==========================================
+   第二幕：高级信笺
+   ========================================== -->
+<section id="screen-letter">
+  <div class="letter-paper">
+
+    <header class="letter-header">
+      <h1>生日快乐。</h1>
+    </header>
+
+    <div class="content-section">
+      <p>我有时候会觉得，这个世界上有些人和事，从一开始就不太像偶然。我们都有一个大几岁的姐姐，妈妈都是老师，家里都养了一只猫——</p >
+      <p>说到猫——<span class="highlight-name">米阔西</span>最近怎么样？我很想moka，也很想念你。</p >
+    </div>
+
+    <div class="paper-divider"></div>
+
+    <div class="content-section">
+      <p>还记得初二那年你说要转过来，我高兴得有点不像话。那时候真的以为，命运会一直这么识相，会一直把我们推到同一个地方去。</p >
+      <p>后来每天放学，我们挤在后座上，也不知道在说什么，说到傻笑个不停。那段时光太美好了，以至于给我一种可以一直这样下去的错觉。那时候不觉得这有什么珍贵，就觉得是理所当然的事。</p >
+      <p>人总是这样，等后来才知道，那叫做幸运。</p >
+    </div>
+
+    <div class="paper-divider"></div>
+
+    <div class="content-section">
+      <p>我想象不出二中长什么样。走廊是宽的还是窄的，食堂打饭排不排长队，小卖部在哪个角落——我统统不知道。我对国内高中的全部想象，大概还停留在电视剧里那种打了柔光的走廊和夏日的午后。我知道现实肯定不是那样，高一快结束了，那是什么滋味，你比我清楚。</p >
+      <p>但我就是忍不住去想。</p >
+      <p>想我们会一起走那条我叫不出名字的走廊，在食堂随便找个位置坐下来，一起抱怨某个讨厌的老师或同学，放学了出了校门就开始说废话，一路说到各自到家。我想得越认真，画面就越清晰——然后发现，那里面我唯一能看清楚的，只有你。</p >
+      <p>你现在是什么样子？还留着刘海吗。有没有长高呢。</p >
+    </div>
+
+    <div class="paper-divider"></div>
+
+    <div class="content-section">
+      <p>现在是阿斯塔纳的夜晚，窗外有风，街道上有灯，也有一堆期末考试要准备。写到这里，突然觉得我们其实也没有那么远——你那边大概也是这样，灯还亮着，书还没合上，窗外也是某一种深夜的安静。</p >
+      <p>哦，算下时间，应该睡着了。抱歉。</p >
+    </div>
+
+    <div class="paper-divider"></div>
+
+    <div class="content-section">
+      <p>我不太会说这种话，但写到这里，我还是想说——谢谢你出现在我的生命里。你是我在很多个不同的时刻都会想起的人，或许是遇到困难时想到你会怎么做，或许是普通的瞬间触发想起我们间的经历，或许是在一个宁静的下午用美好的回忆来治愈自己。</p >
+      <p>而这些时刻拼在一起，就变成了「你一直都在」的感觉，或许，你一直都在我身边。</p >
+    </div>
+
+    <div class="letter-closing">
+      <div class="wish-group">
+        <p class="wish-item">祝你16岁生日快乐</p >
+        <p class="wish-item">祝你平安健康，祝你快乐顺遂</p >
+        <p class="wish-item">祝你心想事成</p >
+      </div>
+      <p class="sign-text">随时等你的消息。</p >
+    </div>
+
+    <!-- 极淡的钢印 -->
+    <div class="dry-stamp">16</div>
+
+  </div>
+</section>
+
+<script>
+  function revealLetter() {
+    document.body.classList.add('letter-open');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(initScrollReveal, 300);
+  }
+
+  function initScrollReveal() {
+    const options = {
+      threshold: 0.05,
+      rootMargin: '0px 0px -20px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, options);
+
+    document.querySelectorAll('.content-section, .paper-divider, .letter-closing')
+      .forEach(el => observer.observe(el));
+  }
+</script>
+
+</body>
+</html>
